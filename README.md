@@ -31,6 +31,16 @@ Jij krijgt de berekende prijs altijd in je eigen mail.
 
 Per aanvraag, onder Offerte-aanvragen in wp-admin: eigen prijs invullen (één bedrag = vaste prijs, twee = van/tot) met persoonlijke toelichting en versturen, opnieuw versturen, of markeren als zelf afgehandeld. Doe je niets, dan gaat er niets naar de klant. De status (nieuw, verstuurd, afgehandeld) staat in de lijst.
 
+## Meten (Google Analytics / GTM)
+
+Instellingen → Offerte Wizard → "4. Meten": bij een gelukte aanvraag stuurt de plugin één event, zonder persoonsgegevens (alleen o.a. type woning, onderdelen, periode, totaal m², en optioneel een leadwaarde).
+
+- **dataLayer (GTM, ook GTM4WP):** `dataLayer.push({event: "generate_lead", ...})`. In GTM maak je een trigger "Aangepast evenement" met die naam. De naam van de dataLayer is instelbaar (GTM4WP kan een andere gebruiken).
+- **gtag (Site Kit):** `gtag("event", "generate_lead", {...})` naar dezelfde GA4-property die Site Kit al gebruikt.
+- **Kies één manier**, anders tel je dubbel. De eventnaam is instelbaar; in GA4 markeer je hem als sleutelgebeurtenis.
+- Altijd ook een DOM-event `offerte-wizard:submitted` (`document.addEventListener`) voor eigen koppelingen, zoals een Meta-pixel.
+- Toestemming (Cookiebot, consent mode) regelt GTM of Site Kit zelf; de plugin stuurt zelf niets naar Google.
+
 ## Afgeschermde stijl
 
 De wizard draait in een Shadow DOM met eigen tag-namen. Thema-CSS (ook met `!important`) komt er niet in; de wizard-CSS komt er niet uit. Het script laadt alleen op pagina's waar de wizard staat.

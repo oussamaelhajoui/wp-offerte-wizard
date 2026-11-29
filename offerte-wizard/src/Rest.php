@@ -29,6 +29,7 @@ final class Rest
             'brand' => ['name' => $s['brand_name'], 'logo' => $logo, 'accent' => $s['color_accent'], 'dark' => $s['color_dark'], 'soft' => $s['color_soft']],
             'today' => wp_date('Y-m-d'),
             'session' => SessionToken::issue(self::secret(), time()),
+            'tracking' => ['mode' => $s['tracking'], 'event' => $s['tracking_event'], 'layer' => $s['tracking_datalayer_name']],
             'ai_possible' => $s['ai_key'] !== '',
             'default_mode' => $s['mode'],
             'max_mb' => (int) $s['max_upload_mb'],
@@ -150,7 +151,11 @@ final class Rest
             'disclaimer' => (string) $s['price_disclaimer'],
             'extra' => (string) $s['shown_price_extra'],
         ];
-        return new \WP_REST_Response(['ok' => true, 'summary' => SubmissionBuilder::summary($data, $showPrice, $notice)]);
+        $response = ['ok' => true, 'summary' => SubmissionBuilder::summary($data, $showPrice, $notice)];
+        if ($s['tracking'] !== 'uit') {
+            $response['track'] = SubmissionBuilder::tracking($data, !empty($s['tracking_value']));
+        }
+        return new \WP_REST_Response($response);
     }
 
     /** @return \WP_Error|null */

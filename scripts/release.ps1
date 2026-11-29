@@ -22,7 +22,7 @@ $json = Get-Content "$root\build\offerte-wizard.json" -Raw | ConvertFrom-Json
 if (git tag --list $tag) { throw "Tag $tag bestaat al: verhoog eerst het versienummer." }
 Invoke-Git add -A
 if (git status --porcelain) {
-    Invoke-Git commit -m "release: $version" -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+    Invoke-Git commit -m "release: $version"
 }
 Invoke-Git push -u origin HEAD
 Invoke-Git tag $tag

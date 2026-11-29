@@ -130,6 +130,49 @@ final class QuoteTest extends TestCase
         $this->assertSame(1, Settings::sanitize(['show_price' => '1'], $old)['show_price']);
     }
 
+    public function testTrackingPayloadHasNoPersonalData(): void
+    {
+        $d = $this->data();
+        $p = SubmissionBuilder::tracking($d, false);
+        $this->assertSame('offerte-wizard', $p['form_id']);
+        $this->assertSame(400.0, $p['m2_totaal']);
+        $this->assertSame('ja', $p['schilderen']);
+        $this->assertSame('weet', $p['periode']);
+        $this->assertArrayNotHasKey('value', $p);
+        $json = json_encode($p);
+        foreach (['Jan', 'Alleman', 'jan@example.nl', '0612548798', 'Straat', 'Eindhoven', '5611AB'] as $pii) {
+            $this->assertStringNotContainsString($pii, $json);
+        }
+        // Leadwaarde = midden van stucwerk (6000-8400) + schilderwerk (7028-8200).
+        $v = SubmissionBuilder::tracking($d, true);
+        $this->assertSame(7200.0 + 7614.0, $v['value']);
+        $this->assertSame('EUR', $v['currency']);
+        // Zonder prijs ook geen waarde.
+        $a = ['type_woning' => 'nieuwbouw', 'onderdelen' => 'beide', 'm2' => 'nee', 'ondergrond' => ['beton'], 'schilderen' => 'nee',
+            'periode_keuze' => 'kort', 'first_name' => 'Jan', 'last_name' => 'X', 'email' => 'jan@example.nl', 'phone_number' => '0612548798',
+            'address_line' => 'Straat 1', 'locality' => 'Best', 'post_code' => '5683AB'];
+        $nee = SubmissionBuilder::build($a, '2026-11-26', Settings::defaults());
+        $this->assertSame([], $nee['errors']);
+        $pn = SubmissionBuilder::tracking($nee['data'], true);
+        $this->assertArrayNotHasKey('value', $pn);
+        $this->assertArrayNotHasKey('m2_totaal', $pn);
+        $this->assertSame('kort', $pn['periode']);
+    }
+
+    public function testTrackingSettings(): void
+    {
+        $old = Settings::defaults();
+        $this->assertSame(['datalayer', 'generate_lead', 'dataLayer', 0], [$old['tracking'], $old['tracking_event'], $old['tracking_datalayer_name'], $old['tracking_value']]);
+        $s = Settings::sanitize(['tracking' => 'gtag', 'tracking_event' => 'offerte_verzonden', 'tracking_datalayer_name' => 'gtmLayer', 'tracking_value' => '1'], $old);
+        $this->assertSame(['gtag', 'offerte_verzonden', 'gtmLayer', 1], [$s['tracking'], $s['tracking_event'], $s['tracking_datalayer_name'], $s['tracking_value']]);
+        $this->assertSame('uit', Settings::sanitize(['tracking' => 'uit'], $old)['tracking']);
+        $this->assertSame('datalayer', Settings::sanitize(['tracking' => 'raar'], $old)['tracking']);
+        // Ongeldige namen (spaties, scripts) vallen terug op de standaard.
+        $bad = Settings::sanitize(['tracking_event' => 'x"); alert(1)', 'tracking_datalayer_name' => 'a b'], $old);
+        $this->assertSame('generate_lead', $bad['tracking_event']);
+        $this->assertSame('dataLayer', $bad['tracking_datalayer_name']);
+    }
+
     public function testNewSettings(): void
     {
         $old = Settings::defaults();

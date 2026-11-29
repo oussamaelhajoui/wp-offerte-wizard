@@ -9,6 +9,8 @@ final class Settings
     const PROVIDERS = ['claude', 'openai'];
     /** uit = geen mail naar de klant; aan = ontvangstbevestiging (met of zonder prijs, zie mail_price) */
     const CUSTOMER_MAIL = ['uit', 'aan'];
+    /** uit = niets; datalayer = GTM / GTM4WP; gtag = rechtstreeks naar Google Analytics (Site Kit) */
+    const TRACKING = ['uit', 'datalayer', 'gtag'];
     const PRICE_KEYS = [
         'price_stuc_wand_min', 'price_stuc_wand_max',
         'price_stuc_plafond_min', 'price_stuc_plafond_max',
@@ -54,6 +56,11 @@ final class Settings
             'color_soft' => '#eef5fb',
             'load_everywhere' => 0,
             'update_url' => self::DEFAULT_UPDATE_URL,
+            // Meten: een event bij een gelukte aanvraag (zonder persoonsgegevens).
+            'tracking' => 'datalayer',
+            'tracking_event' => 'generate_lead',
+            'tracking_datalayer_name' => 'dataLayer',
+            'tracking_value' => 0,
         ];
     }
 
@@ -153,6 +160,14 @@ final class Settings
             $key = trim((string) ($in['ai_key'] ?? ''));
             $out['ai_key'] = $key !== '' ? $key : $d['ai_key'];
         }
+
+        $tr = (string) ($in['tracking'] ?? '');
+        $out['tracking'] = in_array($tr, self::TRACKING, true) ? $tr : $d['tracking'];
+        $ev = trim((string) ($in['tracking_event'] ?? ''));
+        $out['tracking_event'] = preg_match('/^[A-Za-z0-9_\-]{1,40}$/', $ev) ? $ev : $d['tracking_event'];
+        $ln = trim((string) ($in['tracking_datalayer_name'] ?? ''));
+        $out['tracking_datalayer_name'] = preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,40}$/', $ln) ? $ln : $d['tracking_datalayer_name'];
+        $out['tracking_value'] = empty($in['tracking_value']) ? 0 : 1;
 
         $upd = trim((string) ($in['update_url'] ?? ''));
         $out['update_url'] = ($upd === '' || UpdateInfo::urlAllowed($upd)) ? $upd : $d['update_url'];

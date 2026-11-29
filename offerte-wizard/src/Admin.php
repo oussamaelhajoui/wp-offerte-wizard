@@ -81,6 +81,19 @@ final class Admin
                 ['owner_link_send', 'Knop "Offerte sturen naar klant"', 'checkbox', 'Eén klik (met een bevestigingspagina) en de klant krijgt de offerte met de berekende prijsindicatie.'],
                 ['owner_link_admin', 'Knop "Aanvraag openen"', 'checkbox', 'Opent de aanvraag in wp-admin: daar vul je een eigen prijs in en verstuur je, of markeer je hem als zelf afgehandeld.'],
             ],
+            '4. Meten (Google Analytics / GTM)' => [
+                ['tracking', 'Meet een gelukte aanvraag', 'select', 'Kies één manier, anders tel je dubbel. De plugin stuurt nooit persoonsgegevens mee (geen naam, e-mail, telefoon of adres); toestemming (Cookiebot, consent mode) regelt GTM of Site Kit zelf.', [
+                    'datalayer' => 'Via de dataLayer (Google Tag Manager, ook GTM4WP)',
+                    'gtag' => 'Rechtstreeks naar Google Analytics via gtag (Site Kit)',
+                    'uit' => 'Niet meten',
+                ]],
+                ['tracking_event', 'Naam van het event', 'text', 'Standaard "generate_lead", de aanbevolen GA4-naam voor een aanvraag. In GTM maak je een trigger van het type "Aangepast evenement" met deze naam; in GA4 markeer je hem als sleutelgebeurtenis.'],
+                ['tracking_datalayer_name', 'Naam van de dataLayer', 'text', 'Alleen voor de dataLayer-optie. Standaard "dataLayer"; pas aan als je GTM4WP een andere naam geeft.'],
+                ['tracking_value', 'Waarde meesturen', 'select', 'Stuurt het midden van de berekende prijsrange mee als leadwaarde (value, in euro). Handig voor Google Ads; laat uit als je je omzetrapportage schoon wilt houden.', [
+                    '0' => 'Geen waarde meesturen',
+                    '1' => 'Leadwaarde meesturen (midden van de prijsrange)',
+                ]],
+            ],
             'Bouwplan uitlezen' => [
                 ['mode', 'Standaardmodus', 'select', 'Per snippet te overschrijven met mode="ai|tekst|handmatig".', [
                     'auto' => 'Automatisch: AI als er een key is, anders tekst, anders handmatig',

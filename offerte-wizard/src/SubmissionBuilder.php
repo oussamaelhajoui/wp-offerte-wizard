@@ -71,6 +71,42 @@ final class SubmissionBuilder
         return ['errors' => [], 'data' => $data];
     }
 
+    /**
+     * Gegevens voor het meet-event bij een gelukte aanvraag. Bewust zonder persoonsgegevens
+     * (geen naam, e-mail, telefoon of adres) en zonder vrije tekst.
+     * @return array<string,mixed>
+     */
+    public static function tracking(array $d, bool $withValue): array
+    {
+        $p = [
+            'form_id' => 'offerte-wizard',
+            'form_name' => 'Offerte aanvraag',
+            'type_woning' => $d['type_woning'],
+            'onderdelen' => $d['onderdelen'],
+            'm2_keuze' => $d['m2_keuze'],
+            'schilderen' => $d['schilderen'] ? 'ja' : 'nee',
+            'periode' => $d['periode_keuze'],
+        ];
+        $total = (float) ($d['wand'] ?? 0) + (float) ($d['plafond'] ?? 0);
+        if ($total > 0) {
+            $p['m2_totaal'] = round($total, 1);
+        }
+        if ($withValue && $d['pricing'] !== null) {
+            // Leadwaarde = het midden van de berekende prijsrange(s).
+            $value = 0.0;
+            foreach (['stucwerk', 'schilderwerk'] as $k) {
+                if (!empty($d['pricing'][$k])) {
+                    $value += ($d['pricing'][$k]['min'] + $d['pricing'][$k]['max']) / 2;
+                }
+            }
+            if ($value > 0) {
+                $p['value'] = (float) round($value);
+                $p['currency'] = 'EUR';
+            }
+        }
+        return $p;
+    }
+
     /** Wat de klant na het versturen te zien krijgt. */
     /**
      * @param array{title?:string,message?:string,disclaimer?:string,extra?:string} $notice teksten voor het eindscherm:

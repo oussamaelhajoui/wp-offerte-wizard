@@ -671,6 +671,7 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ answers: this.state.answers, session: this.cfg.session, hp: this.hp })
     }).then(function (res) {
+      self.track(res.track);
       setTimeout(function () {
         self.summary = res.summary || {};
         store(null);
@@ -683,6 +684,29 @@
       if (id && self.byId[id]) { self.show(id); self.toast(errs[id]); }
       else { self.show('beschrijving'); self.toast(err.message); }
     });
+  };
+
+  /*
+   * Meet een gelukte aanvraag: precies één keer, direct na het versturen (het overzicht wordt niet bewaard,
+   * dus herladen telt niet opnieuw). De gegevens komen van de server en bevatten geen persoonsgegevens.
+   * Daarnaast een DOM-event voor wie zelf iets wil koppelen (Meta-pixel, Ads, ...).
+   */
+  Wizard.prototype.track = function (payload) {
+    var t = this.cfg && this.cfg.tracking;
+    if (!t || t.mode === 'uit' || !payload) { return; }
+    try {
+      var data = {};
+      for (var k in payload) { if (Object.prototype.hasOwnProperty.call(payload, k)) { data[k] = payload[k]; } }
+      if (t.mode === 'datalayer') {
+        var layer = window[t.layer] = window[t.layer] || [];
+        var ev = { event: t.event };
+        for (var k2 in data) { if (Object.prototype.hasOwnProperty.call(data, k2)) { ev[k2] = data[k2]; } }
+        layer.push(ev);
+      } else if (t.mode === 'gtag' && typeof window.gtag === 'function') {
+        window.gtag('event', t.event, data);
+      }
+      document.dispatchEvent(new CustomEvent('offerte-wizard:submitted', { detail: { event: t.event, data: data } }));
+    } catch (e) { /* meten mag de aanvraag nooit in de weg zitten */ }
   };
 
   Wizard.prototype.r_summary = function (step, main) {
