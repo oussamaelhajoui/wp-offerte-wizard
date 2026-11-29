@@ -71,6 +71,18 @@ final class SubmissionBuilder
         return ['errors' => [], 'data' => $data];
     }
 
+    /** Waarde van de aanvraag voor het meten: het midden van de berekende prijsrange(s), 0 als er geen prijs is. */
+    public static function leadValue(array $d): float
+    {
+        $value = 0.0;
+        foreach (['stucwerk', 'schilderwerk'] as $k) {
+            if (!empty($d['pricing'][$k])) {
+                $value += ($d['pricing'][$k]['min'] + $d['pricing'][$k]['max']) / 2;
+            }
+        }
+        return $value;
+    }
+
     /**
      * Parameters van het meet-event bij een gelukte aanvraag, met dezelfde namen als de Gravity Forms-feed:
      * customer_name, customer_mail, customer_tel, customer_id, customer_value, customer_valuta.
@@ -97,13 +109,7 @@ final class SubmissionBuilder
         if ($requestId > 0) {
             $p['customer_id'] = (string) $requestId;
         }
-        // Waarde = het midden van de berekende prijsrange(s), als getal met punt als decimaalteken.
-        $value = 0.0;
-        foreach (['stucwerk', 'schilderwerk'] as $k) {
-            if (!empty($d['pricing'][$k])) {
-                $value += ($d['pricing'][$k]['min'] + $d['pricing'][$k]['max']) / 2;
-            }
-        }
+        $value = self::leadValue($d);
         if ($value > 0) {
             $p['customer_value'] = round($value, 2);
             if ($currency !== '') {

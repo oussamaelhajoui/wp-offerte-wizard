@@ -1,0 +1,70 @@
+/* Offerte Wizard - instellingenpagina in wp-admin. Alles staat onder .ow-admin. */
+.ow-admin {
+  --ow-dark: #07172f;
+  --ow-accent: #c39455;
+  --ow-soft: #eef5fb;
+  --ow-line: #dde3ec;
+  --ow-muted: #5b6678;
+  max-width: 980px;
+  color: #1d2733;
+}
+.ow-admin * { box-sizing: border-box; }
+
+.ow-head { display: flex; align-items: center; gap: 16px; margin: 16px 0 14px; padding: 18px 22px; border-radius: 16px; background: var(--ow-dark); color: #fff; }
+.ow-head img { width: 56px; height: 56px; border-radius: 14px; background: #fff; }
+.ow-head h1 { margin: 0; padding: 0; color: #fff; font-size: 24px; line-height: 1.2; }
+.ow-head p { margin: 4px 0 0; color: #c8d2e0; }
+.ow-head a { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
+.ow-pill { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 999px; background: var(--ow-accent); color: var(--ow-dark); font-size: 12px; font-weight: 700; vertical-align: middle; }
+
+.ow-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.ow-tab { padding: 9px 16px; border: 1px solid var(--ow-line); border-radius: 999px; background: #fff; color: var(--ow-dark); font-weight: 600; text-decoration: none; }
+.ow-tab:hover { border-color: var(--ow-accent); color: var(--ow-dark); }
+.ow-tab:focus { box-shadow: 0 0 0 2px var(--ow-accent); outline: 0; }
+.ow-tab.is-active { background: var(--ow-dark); border-color: var(--ow-dark); color: #fff; }
+
+.ow-panel { display: grid; gap: 16px; }
+.ow-js .ow-panel { display: none; }
+.ow-js .ow-panel.is-active { display: grid; }
+
+.ow-card { padding: 20px 24px 8px; border: 1px solid var(--ow-line); border-radius: 16px; background: #fff; }
+.ow-card h2 { margin: 0 0 8px; padding: 0; font-size: 17px; line-height: 1.3; }
+.ow-lead { margin: 0 0 12px; color: var(--ow-muted); font-size: 14px; }
+.ow-note { margin: 8px 0 8px; padding: 10px 14px; border-left: 4px solid var(--ow-accent); border-radius: 8px; background: var(--ow-soft); font-size: 13px; }
+
+.ow-row { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(240px, 1.5fr); gap: 8px 24px; padding: 14px 0; border-top: 1px solid #eef1f6; }
+.ow-row.is-hidden { display: none; }
+.ow-label label { font-weight: 600; }
+.ow-help { margin: 4px 0 0; color: var(--ow-muted); font-size: 13px; line-height: 1.45; }
+.ow-control input[type="text"], .ow-control input[type="email"], .ow-control input[type="number"], .ow-control input[type="password"],
+.ow-control select, .ow-control textarea { width: 100%; max-width: 520px; min-height: 38px; border-radius: 10px; border-color: #c9d1dd; }
+.ow-control textarea { padding: 8px 10px; }
+.ow-control input[type="color"] { width: 56px; height: 38px; padding: 2px; border-radius: 10px; }
+.ow-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.ow-admin input:focus, .ow-admin select:focus, .ow-admin textarea:focus { border-color: var(--ow-accent); box-shadow: 0 0 0 1px var(--ow-accent); outline: 0; }
+
+/* schakelaar */
+.ow-switch { position: relative; display: inline-block; width: 46px; height: 26px; }
+.ow-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+.ow-switch span { position: absolute; inset: 0; border-radius: 999px; background: #c3cad6; transition: background .15s; }
+.ow-switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .15s; }
+.ow-switch input:checked + span { background: var(--ow-dark); }
+.ow-switch input:checked + span::after { transform: translateX(20px); }
+.ow-switch input:focus-visible + span { box-shadow: 0 0 0 2px var(--ow-accent); }
+
+.ow-snippet { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; margin: 0 0 12px; }
+.ow-snippet code { display: block; padding: 10px 12px; border-radius: 10px; background: #f3f5f9; overflow-x: auto; white-space: nowrap; }
+.ow-snippet span { grid-column: 1 / -1; color: var(--ow-muted); font-size: 13px; }
+.ow-links { margin: 0 0 12px; padding-left: 18px; list-style: disc; }
+.ow-links li { margin: 4px 0; }
+
+.ow-savebar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 12px 20px; border: 1px solid var(--ow-line); border-radius: 14px; background: rgba(255,255,255,.96); box-shadow: 0 -4px 16px rgba(7,23,47,.06); }
+.ow-savehint { color: var(--ow-muted); font-size: 13px; }
+.ow-admin .button-primary { background: var(--ow-dark); border-color: var(--ow-dark); }
+.ow-admin .button-primary:hover, .ow-admin .button-primary:focus { background: #0e2a52; border-color: #0e2a52; }
+
+@media (max-width: 782px) {
+  .ow-row { grid-template-columns: 1fr; }
+  .ow-head { padding: 14px 16px; }
+  .ow-snippet { grid-template-columns: 1fr; }
+}

@@ -161,7 +161,7 @@ final class Rest
         ];
         $response = ['ok' => true, 'summary' => SubmissionBuilder::summary($data, $showPrice, $notice)];
         if ($s['tracking'] !== 'uit') {
-            $response['track'] = SubmissionBuilder::tracking($data, (int) $id, !empty($s['tracking_pii']), (string) $s['tracking_currency']);
+            $response['track'] = TrackingPayload::build($data, (int) $id, $s);
         }
         return new \WP_REST_Response($response);
     }

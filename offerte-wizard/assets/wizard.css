@@ -58,6 +58,7 @@
 .card .t { font-weight: 800; font-size: 18px; }
 .card .s { color: var(--ow-muted); font-size: 14px; }
 .card[aria-checked="true"] { border-color: var(--ow-accent); background: var(--ow-soft); box-shadow: 0 0 0 1px var(--ow-accent); }
+.card[aria-checked="true"] .ic { background: #fff; }
 @media (hover: hover) { .card:hover { border-color: var(--ow-accent); } }
 
 .ic { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: var(--ow-soft); color: var(--ow-accent); }

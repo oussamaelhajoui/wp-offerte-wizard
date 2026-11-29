@@ -60,6 +60,8 @@ final class Settings
             // Standaard uit, zodat een update op bestaande sites niets verandert.
             'tracking' => 'uit',
             'tracking_event' => 'gforms_submission',
+            'tracking_payload' => 'gforms',
+            'tracking_mapping' => TrackingPayload::DEFAULT_MAPPING,
             'tracking_event_extra' => '',
             'tracking_datalayer_name' => 'dataLayer',
             'tracking_pii' => 1,
@@ -175,6 +177,11 @@ final class Settings
         $out['tracking'] = in_array($tr, self::TRACKING, true) ? $tr : $d['tracking'];
         $ev = trim((string) ($in['tracking_event'] ?? ''));
         $out['tracking_event'] = preg_match('/^[A-Za-z0-9_\-]{1,40}$/', $ev) ? $ev : $d['tracking_event'];
+        $pl = (string) ($in['tracking_payload'] ?? '');
+        $out['tracking_payload'] = in_array($pl, TrackingPayload::PRESETS, true) ? $pl : $d['tracking_payload'];
+        // Eigen parameters: alleen geldige regels blijven over; helemaal leeg valt terug op het startpunt.
+        $map = TrackingPayload::normalizeMapping((string) ($in['tracking_mapping'] ?? ''));
+        $out['tracking_mapping'] = $map !== '' ? $map : TrackingPayload::DEFAULT_MAPPING;
         // Extra GA4-gebeurtenis is optioneel: leeg = uit; een ongeldige naam wordt ook uit.
         $ev2 = trim((string) ($in['tracking_event_extra'] ?? ''));
         $out['tracking_event_extra'] = preg_match('/^[A-Za-z0-9_\-]{1,40}$/', $ev2) ? $ev2 : '';

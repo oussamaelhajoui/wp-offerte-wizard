@@ -75,10 +75,11 @@ final class Updater
             'slug' => self::SLUG,
             'plugin' => self::basename(),
             'new_version' => $info['version'],
-            'url' => '',
+            'url' => About::REPO_URL,
             'package' => $info['download_url'],
             'requires_php' => '7.4',
-            'icons' => [],
+            'icons' => self::icons(),
+            'banners' => self::banners(),
         ];
         $key = self::basename();
         if (UpdateInfo::isNewer(OW_VERSION, $info)) {
@@ -101,17 +102,71 @@ final class Updater
         if ($action !== 'plugin_information' || !is_object($args) || ($args->slug ?? '') !== self::SLUG) {
             return $res;
         }
+        // Altijd zelf antwoorden voor onze slug, ook zonder update-URL: anders zou WordPress bij WordPress.org
+        // zoeken naar een andere plugin die toevallig dezelfde naam heeft.
         $info = self::remote();
-        if ($info === null) {
-            return $res;
+        $readme = is_readable(OW_DIR . 'readme.txt') ? ReadmeParser::parse((string) file_get_contents(OW_DIR . 'readme.txt')) : ['header' => [], 'short' => '', 'sections' => [], 'screenshots' => []];
+        $h = $readme['header'];
+        $sections = [];
+        // In readme.txt heet de sectie "Frequently Asked Questions"; WordPress verwacht de sleutel "faq".
+        foreach (['description' => 'description', 'installation' => 'installation', 'frequently asked questions' => 'faq'] as $from => $to) {
+            if (!empty($readme['sections'][$from])) {
+                $sections[$to] = $readme['sections'][$from];
+            }
+        }
+        $shots = '';
+        foreach ($readme['screenshots'] as $n => $caption) {
+            $shots .= '<li><a href="' . esc_url(About::RAW_URL . 'assets/screenshots/screenshot-' . $n . '.jpg') . '" target="_blank" rel="noopener"><img src="' . esc_url(About::RAW_URL . 'assets/screenshots/screenshot-' . $n . '.jpg') . '" alt=""></a><p>' . esc_html($caption) . '</p></li>';
+        }
+        if ($shots !== '') {
+            $sections['screenshots'] = '<ol>' . $shots . '</ol>';
+        }
+        $changelog = $readme['sections']['changelog'] ?? '';
+        if ($info !== null && UpdateInfo::isNewer(OW_VERSION, $info) && $info['changelog'] !== '') {
+            $changelog = '<h4>' . esc_html($info['version']) . '</h4><p>' . nl2br(esc_html($info['changelog'])) . '</p>' . $changelog;
+        }
+        if ($changelog !== '') {
+            $sections['changelog'] = $changelog;
+        }
+        // "Tested up to: 7.1" geldt ook voor 7.1.5; WordPress vergelijkt zelf strikt en zou anders onterecht waarschuwen.
+        $tested = (string) ($h['Tested up to'] ?? '');
+        $wpVersion = (string) get_bloginfo('version');
+        if (preg_match('/^\d+\.\d+$/', $tested) && strpos($wpVersion, $tested . '.') === 0) {
+            $tested = $wpVersion;
         }
         return (object) [
-            'name' => 'Offerte Wizard',
+            'name' => About::NAME,
             'slug' => self::SLUG,
-            'version' => $info['version'],
-            'download_link' => $info['download_url'],
-            'requires_php' => '7.4',
-            'sections' => ['changelog' => nl2br(esc_html($info['changelog'] !== '' ? $info['changelog'] : 'Geen toelichting.'))],
+            'version' => $info !== null ? $info['version'] : OW_VERSION,
+            'author' => '<a href="' . esc_url(About::AUTHOR_URL) . '">' . esc_html(About::AUTHOR) . '</a>',
+            'author_profile' => About::AUTHOR_URL,
+            'homepage' => About::REPO_URL,
+            'requires' => $h['Requires at least'] ?? '6.0',
+            'tested' => $tested,
+            'requires_php' => $h['Requires PHP'] ?? '7.4',
+            'short_description' => $readme['short'],
+            'download_link' => $info !== null ? $info['download_url'] : '',
+            'sections' => $sections,
+            'banners' => self::banners(),
+            'icons' => self::icons(),
+        ];
+    }
+
+    /** @return array<string,string> */
+    public static function icons(): array
+    {
+        return [
+            '1x' => plugins_url('assets/icon-128x128.png', OW_FILE),
+            '2x' => plugins_url('assets/icon-256x256.png', OW_FILE),
+        ];
+    }
+
+    /** @return array<string,string> */
+    public static function banners(): array
+    {
+        return [
+            'low' => plugins_url('assets/banner-772x250.png', OW_FILE),
+            'high' => plugins_url('assets/banner-1544x500.png', OW_FILE),
         ];
     }
 

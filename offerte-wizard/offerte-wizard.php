@@ -1,18 +1,22 @@
 <?php
 /**
  * Plugin Name: Offerte Wizard
- * Description: Stap-voor-stap offerteaanvraag met prijsindicatie en bouwplan-uitlezing. Plaatsbaar via een shortcode in een column of op een volledige pagina; de stijl is volledig afgeschermd van het thema.
- * Version: 1.9.0
+ * Plugin URI: https://github.com/oussamaelhajoui/wp-offerte-wizard
+ * Description: Step-by-step quote request wizard with price estimate and floor plan reading. Place it in a Divi column or on a full page; its styling is fully isolated from your theme.
+ * Version: 1.10.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
- * Author: Afbouw Megens
+ * Author: Oussama Elhajoui
+ * Author URI: https://oussamaelhajoui.nl
  * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: offerte-wizard
+ * Update URI: https://github.com/oussamaelhajoui/wp-offerte-wizard
  */
 
 defined('ABSPATH') || exit;
 
-define('OW_VERSION', '1.9.0');
+define('OW_VERSION', '1.10.0');
 define('OW_FILE', __FILE__);
 define('OW_DIR', plugin_dir_path(__FILE__));
 

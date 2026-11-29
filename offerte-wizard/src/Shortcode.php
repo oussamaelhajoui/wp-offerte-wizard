@@ -27,7 +27,8 @@ final class Shortcode
     public static function enqueue(): void
     {
         $js = OW_DIR . 'assets/wizard.js';
-        $ver = OW_VERSION . '.' . (is_file($js) ? filemtime($js) : '0');
+        $css = OW_DIR . 'assets/wizard.css';
+        $ver = OW_VERSION . '.' . max(is_file($js) ? (int) filemtime($js) : 0, is_file($css) ? (int) filemtime($css) : 0);
         wp_enqueue_script('offerte-wizard', plugins_url('assets/wizard.js', OW_FILE), [], $ver, true);
         $cfg = [
             'rest' => esc_url_raw(rest_url(Rest::NS . '/')),

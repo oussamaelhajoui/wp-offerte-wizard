@@ -1,90 +1,165 @@
+<p align="center">
+  <img src="offerte-wizard/assets/banner-1544x500.png" alt="Offerte Wizard" width="100%">
+</p>
+
 # Offerte Wizard
 
-WordPress-plugin: stap-voor-stap offerteaanvraag (flow nagebouwd van stukadoorsclub.nl/signup) in de huisstijl van afbouwmegens.nl, met een extra route om m² uit een bouwplan te laten uitlezen.
+**A step-by-step quote request wizard for WordPress, with price estimates and floor plan reading.**
+Place it in a Divi column or on a full page. It looks great on a phone, and its styling is fully isolated from your theme.
 
-- **Plugin:** `offerte-wizard/` (de zip staat na het bouwen in `build/offerte-wizard.zip`)
-- **Ontwerp:** `docs/superpowers/specs/2026-11-25-offerte-wizard-design.md`
-- **Vereisten:** WordPress 6.0+, PHP 7.4+
+[![Release](https://img.shields.io/github/v/release/oussamaelhajoui/wp-offerte-wizard?sort=semver)](https://github.com/oussamaelhajoui/wp-offerte-wizard/releases/latest)
+[![Tests](https://github.com/oussamaelhajoui/wp-offerte-wizard/actions/workflows/tests.yml/badge.svg)](https://github.com/oussamaelhajoui/wp-offerte-wizard/actions/workflows/tests.yml)
+[![License: GPL v2 or later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
+[![WordPress 6.0+](https://img.shields.io/badge/WordPress-6.0%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
+[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![Downloads](https://img.shields.io/github/downloads/oussamaelhajoui/wp-offerte-wizard/total)](https://github.com/oussamaelhajoui/wp-offerte-wizard/releases)
 
-## Installeren
+Made by [Oussama Elhajoui](https://oussamaelhajoui.nl).
 
-1. wp-admin → Plugins → Nieuwe plugin → Plugin uploaden → `offerte-wizard.zip` → activeren.
-2. Instellingen → Offerte Wizard: e-mailadres voor aanvragen, prijzen per m², eventueel een AI-key.
-3. Plaatsen:
-   - `[offerte_wizard]` in een Tekst-module in een column.
-   - `[offerte_wizard fullpage="1"]` op een eigen pagina (schermvullend, over header en footer heen).
-   - Per plaatsing: `mode="auto|ai|tekst|handmatig"` en `bouwplan="uit"`.
-   - Zonder shortcode (Code-module): `<offerte-wizard data-offerte-wizard style="display:block"></offerte-wizard>`.
+## Why
 
-## Prijzen en wat de klant krijgt (alles instelbaar)
+A long quote form scares visitors away. Offerte Wizard asks a few friendly questions, one at a time, calculates a price range, and sends you a complete request. You decide what the customer sees and receives: the price, a "we will contact you" message, a confirmation email, or a full quote.
 
-Instellingen → Offerte Wizard:
+It was built for plastering and finishing companies, but the flow, prices and texts are configurable.
 
-- **Prijzen per m²:** zes velden (stucwerk wanden, stucwerk plafonds en schilderwerk, elk van/tot).
-Drie onafhankelijke keuzes:
+## Features
 
-1. **Eindscherm:** toon de prijsrange (met een instelbare toelichting en eventueel een eigen extra tekst in een opvallende kaart), of toon geen prijs maar een bericht dat we contact opnemen (titel en tekst instelbaar).
-2. **Mail naar de klant:** geen mail, of een ontvangstbevestiging. Los daarvan kies je of de prijs in die mail staat: met prijs krijgt de klant meteen de offerte (en staat de aanvraag als "verstuurd" bij jou). Je kunt de prijs dus op het scherm verbergen en toch mailen, of andersom.
-3. **Knoppen in jouw mail:** "Offerte sturen naar klant" (één klik plus een bevestigingspagina, met de berekende prijs) en "Aanvraag openen" (wp-admin). Elk aan of uit te zetten.
+- **Short, mobile-first flow.** New build or renovation, what to plaster (walls, ceilings or both), square meters, roof type, painting, preferred period, contact details.
+- **Price estimate.** A configurable price range per square meter, shown to the customer or kept to yourself.
+- **Floor plan reading.** Upload a PDF or photo and let the plugin read the square meters, with an AI service (Claude or OpenAI, only with the visitor's consent), from the text layer of a PDF, or as an attachment only. The customer can correct the result. If reading fails, the request still goes through.
+- **You stay in control.** Show a price range or a message. Send no email, a confirmation, or the quote. Send a quote with one click from the email you receive, or enter your own price in wp-admin.
+- **Requests inbox.** Every request is a private item with a status: new, sent, handled.
+- **Isolated styling.** The wizard renders in a Shadow DOM: your theme cannot break it and it cannot break your theme. It loads only on pages that use it.
+- **Tracking.** One event per successful request to the Tag Manager data layer or through gtag. Gravity Forms compatible parameters, a GA4 lead, or your own. Personal data is opt-in.
+- **Self-updating.** Updates show up in the plugin list, delivered from GitHub releases and verified with a SHA-256 checksum.
 
-Jij krijgt de berekende prijs altijd in je eigen mail.
+> The plugin interface and the wizard texts are in Dutch.
 
-Per aanvraag, onder Offerte-aanvragen in wp-admin: eigen prijs invullen (één bedrag = vaste prijs, twee = van/tot) met persoonlijke toelichting en versturen, opnieuw versturen, of markeren als zelf afgehandeld. Doe je niets, dan gaat er niets naar de klant. De status (nieuw, verstuurd, afgehandeld) staat in de lijst.
+## Screenshots
 
-## Meten (Google Analytics / GTM)
+| Welcome | What to plaster | Period | Contact details |
+|---|---|---|---|
+| <img src="assets/screenshots/screenshot-1.jpg" width="170"> | <img src="assets/screenshots/screenshot-2.jpg" width="170"> | <img src="assets/screenshots/screenshot-3.jpg" width="170"> | <img src="assets/screenshots/screenshot-4.jpg" width="170"> |
 
-Instellingen → Offerte Wizard → "4. Meten": bij een gelukte aanvraag stuurt de wizard dezelfde gebeurtenis als de Gravity Forms-feed "Datalayer", zodat bestaande triggers en tags in Tag Manager ook voor de wizard werken. Standaard staat meten **uit**.
+| Summary with price | Summary without price |
+|---|---|
+| <img src="assets/screenshots/screenshot-5.jpg" width="220"> | <img src="assets/screenshots/screenshot-6.jpg" width="220"> |
+
+| Settings: requests and mails | Settings: tracking |
+|---|---|
+| <img src="assets/screenshots/screenshot-7.jpg" width="380"> | <img src="assets/screenshots/screenshot-8.jpg" width="380"> |
+
+## Installation
+
+1. Download `offerte-wizard.zip` from the [latest release](https://github.com/oussamaelhajoui/wp-offerte-wizard/releases/latest).
+2. In WordPress go to **Plugins > Add New Plugin > Upload Plugin**, choose the zip and activate it.
+3. Go to **Settings > Offerte Wizard**. Set the email address for new requests and your prices.
+4. Place the wizard (see below).
+
+Requires WordPress 6.0+ and PHP 7.4+. Tested with WordPress 7.1 and PHP 8.3.
+
+## Usage
+
+| Snippet | Where |
+|---|---|
+| `[offerte_wizard]` | In a column or section (Text module) |
+| `[offerte_wizard fullpage="1"]` | Full screen, on top of the page |
+| `[offerte_wizard mode="handmatig" bouwplan="uit"]` | Per placement: `mode` is `auto`, `ai`, `tekst` or `handmatig`; `bouwplan="uit"` hides the floor plan option |
+| `<offerte-wizard data-offerte-wizard style="display:block"></offerte-wizard>` | Without a shortcode, for a Code module |
+
+Settings > Offerte Wizard can also create a draft page with the wizard for you.
+
+### Settings
+
+| Tab | What you set |
+|---|---|
+| Start | Copy-paste snippets, create a page |
+| Aanvragen en mails | Where requests go, the end screen (price range or message), the customer email, the buttons in your own email |
+| Meten | Tracking: mode, event name, parameters, personal data, container |
+| Bouwplan | How floor plans are read, AI provider and key, limits |
+| Prijzen | Price range per square meter |
+| Uiterlijk | Logo and colors |
+| Over en updates | Version, update URL, links |
+
+### What the customer gets
+
+Three independent choices:
+
+1. **End screen:** the price range (with your own explanation and extra text), or a message that you will get in touch.
+2. **Email to the customer:** none, or a confirmation. Independently, with or without the price in it. With the price, the customer gets the quote right away.
+3. **Buttons in your own email:** send the quote with one click, and open the request in wp-admin to enter your own price or mark it handled.
+
+You always receive the calculated price in your own email.
+
+## Tracking
+
+Off by default. Under **Meten** choose **Tag Manager (dataLayer)** or **Site Kit / gtag**. The event is sent exactly once per successful request, never for intermediate steps or failed requests, and is protected against double clicks and reloads.
+
+- **Site Kit / gtag** needs no container ID, but Site Kit (or gtag.js) must already put the tag on the page. Without a `gtag` it falls back to the data layer.
+- **Container:** optionally enter a `GTM-XXXXXXX` ID and let the plugin load it, only if the page does not contain it yet and never twice. Leave it off when GTM4WP or Site Kit already loads the container.
+- Consent (Cookiebot, consent mode) is handled by your tag setup; the plugin sends nothing to Google itself.
+
+Choose what is sent:
+
+**Gravity Forms compatible** (the default), matching a Gravity Forms Google Analytics feed:
 
 ```json
-{"event": "gforms_submission", "customer_name": "Marie Jansen", "customer_mail": "marie@example.nl", "customer_tel": "0612548798", "customer_id": "8", "customer_value": 2580, "customer_valuta": "EUR"}
+{"event":"gforms_submission","customer_name":"Jan Jansen","customer_mail":"jan.jansen@example.com","customer_tel":"0612345678","customer_id":"8","customer_value":2580,"customer_valuta":"EUR"}
 ```
 
-- **Modus:** Uit, Tag Manager (dataLayer) of Site Kit / gtag (dataLayer-push én `gtag("event", …)` als `window.gtag` bestaat; anders alleen de dataLayer, met een consolemelding alleen bij `WP_DEBUG`).
-- **Gebeurtenisnaam:** standaard `gforms_submission`; optioneel een extra GA4-gebeurtenis (bijvoorbeeld `generate_lead`) met dezelfde parameters, direct erna.
-- **Parameters:** `customer_name`, `customer_mail`, `customer_tel`, `customer_id` (id van de opgeslagen aanvraag), `customer_value` (midden van de berekende prijsrange, als getal) en `customer_valuta` (instelbaar, standaard EUR). Een parameter zonder waarde wordt weggelaten.
-- **Persoonsgegevens:** schakelaar, standaard aan zodat de gebeurtenis gelijk is aan die van de formulieren. Dat stuurt naam, e-mail en telefoon naar Tag Manager; daarvoor kan toestemming nodig zijn. Uit = die drie parameters vallen weg.
-- **Precies één keer:** op het moment dat de server de aanvraag bevestigt, nooit bij tussenstappen of mislukte aanvragen. Dubbelklikken, herladen of terugkeren telt niet opnieuw (aanvraag-id als sleutel).
-- **Container:** optioneel een container-ID (`GTM-…`) met de schakelaar "zelf laden", standaard uit omdat GTM4WP de container al laadt. Staat hij aan, dan laadt de plugin de container alleen als de pagina hem nog niet bevat, en nooit twee keer.
-- Bij een geslaagde aanvraag stuurt de wizard ook een DOM-event `offerte-wizard:submitted` voor eigen koppelingen (alleen als meten aan staat).
-- Toestemming (Cookiebot, consent mode) regelt Tag Manager zelf.
+**GA4 lead** (never contains personal data):
 
-## Afgeschermde stijl
+```json
+{"event":"generate_lead","form_id":"offerte-wizard","form_name":"Offerte aanvraag","request_id":"8","value":2580,"currency":"EUR"}
+```
 
-De wizard draait in een Shadow DOM met eigen tag-namen. Thema-CSS (ook met `!important`) komt er niet in; de wizard-CSS komt er niet uit. Het script laadt alleen op pagina's waar de wizard staat.
+**Custom:** one line per parameter, `name = source` or `name = "fixed text"`:
 
-## Bouwplan uitlezen
+```
+form_name = "Offerte aanvraag"
+request_id = id
+bedrag = value
+stad = city
+```
 
-| Modus | Werking |
+Available sources: `name`, `first_name`, `last_name`, `email`, `phone`, `city`, `postcode` (personal data, only sent when that switch is on), and `id`, `value`, `currency`, `type_woning`, `onderdelen`, `m2_keuze`, `m2_wand`, `m2_plafond`, `m2_totaal`, `daktype`, `schilderen`, `periode`. A parameter without a value is left out. A DOM event `offerte-wizard:submitted` is also fired for your own integrations.
+
+## Floor plan reading
+
+| Mode | How it works |
 |---|---|
-| `auto` (standaard) | AI als er een API-key is, anders tekstextractie, anders handmatig |
-| `ai` | PDF of foto gaat naar Claude of OpenAI (key in de instellingen); klant moet toestemming vinken |
-| `tekst` | leest "Woonkamer 24,5 m2" of "Keuken 3.50 x 2.80" uit de tekstlaag van een vector-PDF |
-| `handmatig` | alleen bijlage in de mail |
+| `auto` (default) | AI if an API key is set, otherwise text, otherwise manual |
+| `ai` | The PDF or photo goes to Claude or OpenAI (your own key). The visitor must tick a consent box |
+| `tekst` | Reads sizes such as "Living room 24,5 m2" from a vector PDF's text layer, without any external service |
+| `handmatig` | You only receive the file as an attachment |
 
-Mislukt een modus, dan valt de plugin terug op handmatig; de aanvraag gaat altijd door.
+A price is only shown when all sizes to be plastered are known, so a partly read plan never gives a price that is too low.
 
-## Updaten
+## Updating
 
-**Handmatig (altijd mogelijk):** Plugins → Nieuwe plugin → Plugin uploaden → de nieuwe zip → "Huidige vervangen door geüploade versie". Instellingen en aanvragen blijven bewaard.
+The plugin checks the GitHub releases of this repository and shows updates in the plugin list. The download is verified with the SHA-256 in the release before it is installed. Manual update: upload the new zip and choose **Replace current with uploaded**. Settings and requests are kept.
 
-**Automatisch (vanaf 1.3.0 standaard aan):** de plugin kijkt naar de GitHub-releases van deze repo (`oussamaelhajoui/wp-offerte-wizard`). WordPress toont dan bij Plugins zelf "Update beschikbaar", met één klik bijwerken. Instellingen → Offerte Wizard → Updates bevat de update-URL (leeg = uit) en "Nu op updates controleren". Versies vóór 1.3.0 moeten één keer handmatig worden bijgewerkt.
+## Development
 
-Een nieuwe versie uitbrengen: verhoog het versienummer in `offerte-wizard.php` (twee plekken) en `readme.txt`, voeg een kopje met de wijzigingen toe en draai:
-
-```powershell
-.\scripts\release.ps1
-```
-
-Dat bouwt de zip en het update-bestand (versie, link, SHA-256), commit en pusht, en maakt een GitHub-release met beide bijlagen. Sites zien de update binnen 12 uur of direct via de knop. Een download waarvan de checksum niet klopt wordt niet geïnstalleerd. Zonder GitHub kan het ook: `.\scripts\build.ps1 -BaseUrl <https-map>` en de twee bestanden daar zetten.
-
-## Ontwikkelen
-
-Geen lokale PHP nodig, alles draait in Docker:
+No local PHP needed; everything runs in Docker (PowerShell):
 
 ```powershell
-.\scripts\test.ps1            # unit-tests
-.\scripts\lint.ps1            # php -l
-.\scripts\build.ps1           # lint + tests + build/offerte-wizard.zip
-.\scripts\wp-test-up.ps1      # wegwerp-WordPress op http://localhost:8099 (admin/admin), mails naar .wp-test/mail/
-.\scripts\wp-update-test.ps1  # test de update-functie (installeert uit de zip, biedt een volgende versie aan, test ook een foute checksum)
+.\scripts\test.ps1            # PHPUnit
+.\scripts\lint.ps1            # php -l on every plugin file
+.\scripts\build.ps1           # lint + tests + build/offerte-wizard.zip and offerte-wizard.json
+.\scripts\release.ps1         # build, push, tag and create a GitHub release
+.\scripts\wp-test-up.ps1      # throwaway WordPress on http://localhost:8099 (admin/admin), mails written to .wp-test/mail/
+.\scripts\wp-update-test.ps1  # tests the update flow, including a wrong checksum
 ```
+
+The logic (flow, validation, pricing, floor plan reading, tracking payloads, mails) is plain PHP in `offerte-wizard/src` and is covered by unit tests. The WordPress layer is thin: REST routes, storage, settings page, shortcode, updater.
+
+Releasing a new version: raise the version in `offerte-wizard/offerte-wizard.php` (two places) and `offerte-wizard/readme.txt`, add an entry to `CHANGELOG.md` and the changelog in `readme.txt`, then run `.\scripts\release.ps1`.
+
+## License
+
+GPL-2.0-or-later. See [LICENSE](LICENSE).
+
+## Author
+
+[Oussama Elhajoui](https://oussamaelhajoui.nl), software engineer for websites, web shops and web apps.
