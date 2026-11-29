@@ -82,17 +82,18 @@ final class Admin
                 ['owner_link_admin', 'Knop "Aanvraag openen"', 'checkbox', 'Opent de aanvraag in wp-admin: daar vul je een eigen prijs in en verstuur je, of markeer je hem als zelf afgehandeld.'],
             ],
             '4. Meten (Google Analytics / GTM)' => [
-                ['tracking', 'Meet een gelukte aanvraag', 'select', 'Kies één manier, anders tel je dubbel. De plugin stuurt nooit persoonsgegevens mee (geen naam, e-mail, telefoon of adres); toestemming (Cookiebot, consent mode) regelt GTM of Site Kit zelf.', [
-                    'datalayer' => 'Via de dataLayer (Google Tag Manager, ook GTM4WP)',
-                    'gtag' => 'Rechtstreeks naar Google Analytics via gtag (Site Kit)',
-                    'uit' => 'Niet meten',
+                ['tracking', 'Meten bij een gelukte aanvraag', 'select', 'De wizard stuurt dezelfde gebeurtenis als de Gravity Forms-feed (parameters customer_name, customer_mail, customer_tel, customer_id, customer_value, customer_valuta), precies één keer per gelukte aanvraag. Toestemming (Cookiebot, consent mode) regelt Tag Manager zelf.', [
+                    'uit' => 'Uit: niets doen',
+                    'datalayer' => 'Tag Manager (dataLayer)',
+                    'gtag' => 'Site Kit / gtag (dataLayer en gtag als die bestaat)',
                 ]],
-                ['tracking_event', 'Naam van het event', 'text', 'Standaard "generate_lead", de aanbevolen GA4-naam voor een aanvraag. In GTM maak je een trigger van het type "Aangepast evenement" met deze naam; in GA4 markeer je hem als sleutelgebeurtenis.'],
-                ['tracking_datalayer_name', 'Naam van de dataLayer', 'text', 'Alleen voor de dataLayer-optie. Standaard "dataLayer"; pas aan als je GTM4WP een andere naam geeft.'],
-                ['tracking_value', 'Waarde meesturen', 'select', 'Stuurt het midden van de berekende prijsrange mee als leadwaarde (value, in euro). Handig voor Google Ads; laat uit als je je omzetrapportage schoon wilt houden.', [
-                    '0' => 'Geen waarde meesturen',
-                    '1' => 'Leadwaarde meesturen (midden van de prijsrange)',
-                ]],
+                ['tracking_event', 'Naam van de gebeurtenis', 'text', 'Standaard "gforms_submission", dezelfde naam als bij Gravity Forms, zodat de bestaande triggers en tags in Tag Manager ook voor de wizard werken.'],
+                ['tracking_event_extra', 'Extra GA4-gebeurtenis (optioneel)', 'text', 'Leeg = uit. Bijvoorbeeld "generate_lead": wordt na de eerste gebeurtenis verstuurd, met dezelfde parameters.'],
+                ['tracking_datalayer_name', 'dataLayer-naam', 'text', 'Standaard "dataLayer" (ook de naam die GTM4WP gebruikt).'],
+                ['tracking_pii', 'Stuur persoonsgegevens mee (naam, e-mail, telefoon)', 'checkbox', 'LET OP: aan = naam, e-mailadres en telefoonnummer van de klant gaan naar Tag Manager, net als bij de Gravity Forms-formulieren. Daarvoor kan toestemming nodig zijn. Uit = customer_name, customer_mail en customer_tel worden helemaal weggelaten.'],
+                ['tracking_currency', 'Valuta (customer_valuta)', 'text', 'Standaard "EUR". customer_value is het midden van de berekende prijsrange; zonder berekende prijs worden customer_value en customer_valuta weggelaten.'],
+                ['tracking_container_id', 'Container-ID (optioneel)', 'text', 'Bijvoorbeeld GTM-XXXXXXX. Laat leeg als GTM4WP of Site Kit de container al laadt.'],
+                ['tracking_load_container', 'Laat de plugin de container zelf laden', 'checkbox', 'Standaard uit, omdat GTM4WP de container al laadt en dubbel laden dubbele metingen geeft. Staat dit aan, dan laadt de plugin de container alleen als de pagina hem nog niet bevat. Werkt alleen met een geldig container-ID.'],
             ],
             'Bouwplan uitlezen' => [
                 ['mode', 'Standaardmodus', 'select', 'Per snippet te overschrijven met mode="ai|tekst|handmatig".', [

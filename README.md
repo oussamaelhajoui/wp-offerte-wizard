@@ -33,13 +33,20 @@ Per aanvraag, onder Offerte-aanvragen in wp-admin: eigen prijs invullen (één b
 
 ## Meten (Google Analytics / GTM)
 
-Instellingen → Offerte Wizard → "4. Meten": bij een gelukte aanvraag stuurt de plugin één event, zonder persoonsgegevens (alleen o.a. type woning, onderdelen, periode, totaal m², en optioneel een leadwaarde).
+Instellingen → Offerte Wizard → "4. Meten": bij een gelukte aanvraag stuurt de wizard dezelfde gebeurtenis als de Gravity Forms-feed "Datalayer", zodat bestaande triggers en tags in Tag Manager ook voor de wizard werken. Standaard staat meten **uit**.
 
-- **dataLayer (GTM, ook GTM4WP):** `dataLayer.push({event: "generate_lead", ...})`. In GTM maak je een trigger "Aangepast evenement" met die naam. De naam van de dataLayer is instelbaar (GTM4WP kan een andere gebruiken).
-- **gtag (Site Kit):** `gtag("event", "generate_lead", {...})` naar dezelfde GA4-property die Site Kit al gebruikt.
-- **Kies één manier**, anders tel je dubbel. De eventnaam is instelbaar; in GA4 markeer je hem als sleutelgebeurtenis.
-- Altijd ook een DOM-event `offerte-wizard:submitted` (`document.addEventListener`) voor eigen koppelingen, zoals een Meta-pixel.
-- Toestemming (Cookiebot, consent mode) regelt GTM of Site Kit zelf; de plugin stuurt zelf niets naar Google.
+```json
+{"event": "gforms_submission", "customer_name": "Marie Jansen", "customer_mail": "marie@example.nl", "customer_tel": "0612548798", "customer_id": "8", "customer_value": 2580, "customer_valuta": "EUR"}
+```
+
+- **Modus:** Uit, Tag Manager (dataLayer) of Site Kit / gtag (dataLayer-push én `gtag("event", …)` als `window.gtag` bestaat; anders alleen de dataLayer, met een consolemelding alleen bij `WP_DEBUG`).
+- **Gebeurtenisnaam:** standaard `gforms_submission`; optioneel een extra GA4-gebeurtenis (bijvoorbeeld `generate_lead`) met dezelfde parameters, direct erna.
+- **Parameters:** `customer_name`, `customer_mail`, `customer_tel`, `customer_id` (id van de opgeslagen aanvraag), `customer_value` (midden van de berekende prijsrange, als getal) en `customer_valuta` (instelbaar, standaard EUR). Een parameter zonder waarde wordt weggelaten.
+- **Persoonsgegevens:** schakelaar, standaard aan zodat de gebeurtenis gelijk is aan die van de formulieren. Dat stuurt naam, e-mail en telefoon naar Tag Manager; daarvoor kan toestemming nodig zijn. Uit = die drie parameters vallen weg.
+- **Precies één keer:** op het moment dat de server de aanvraag bevestigt, nooit bij tussenstappen of mislukte aanvragen. Dubbelklikken, herladen of terugkeren telt niet opnieuw (aanvraag-id als sleutel).
+- **Container:** optioneel een container-ID (`GTM-…`) met de schakelaar "zelf laden", standaard uit omdat GTM4WP de container al laadt. Staat hij aan, dan laadt de plugin de container alleen als de pagina hem nog niet bevat, en nooit twee keer.
+- Bij een geslaagde aanvraag stuurt de wizard ook een DOM-event `offerte-wizard:submitted` voor eigen koppelingen (alleen als meten aan staat).
+- Toestemming (Cookiebot, consent mode) regelt Tag Manager zelf.
 
 ## Afgeschermde stijl
 

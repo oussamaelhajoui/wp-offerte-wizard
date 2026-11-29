@@ -182,6 +182,7 @@
     Promise.all([this.mount(), request('config')]).then(function (r) {
       var cfg = r[1];
       self.cfg = cfg;
+      self.loadContainer();
       self.byId = {};
       cfg.steps.forEach(function (s) { self.byId[s.id] = s; });
       var b = cfg.brand;
@@ -665,6 +666,8 @@
 
   Wizard.prototype.submit = function () {
     var self = this, started = Date.now();
+    if (this.submitting) { return; } // geen tweede aanvraag bij dubbelklikken
+    this.submitting = true;
     this.renderLoading();
     request('submit', {
       method: 'POST',
@@ -679,6 +682,7 @@
         self.show('overzicht');
       }, Math.max(0, 1500 - (Date.now() - started)));
     }).catch(function (err) {
+      self.submitting = false;
       var errs = err.data && err.data.errors;
       var id = errs ? Object.keys(errs)[0] : null;
       if (id && self.byId[id]) { self.show(id); self.toast(errs[id]); }
@@ -686,27 +690,74 @@
     });
   };
 
+  var LAYER_OK = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+  function copy(o, extra) {
+    var out = {};
+    for (var k in extra) { if (Object.prototype.hasOwnProperty.call(extra, k)) { out[k] = extra[k]; } }
+    for (var k2 in o) { if (Object.prototype.hasOwnProperty.call(o, k2)) { out[k2] = o[k2]; } }
+    return out;
+  }
+
   /*
-   * Meet een gelukte aanvraag: precies één keer, direct na het versturen (het overzicht wordt niet bewaard,
-   * dus herladen telt niet opnieuw). De gegevens komen van de server en bevatten geen persoonsgegevens.
-   * Daarnaast een DOM-event voor wie zelf iets wil koppelen (Meta-pixel, Ads, ...).
+   * Meet een gelukte aanvraag met dezelfde gebeurtenis als de Gravity Forms-feed. Wordt aangeroepen op het
+   * moment dat de server de aanvraag heeft bevestigd, nooit bij tussenstappen of mislukte aanvragen.
+   * Precies één keer per aanvraag: de sleutel is het aanvraag-id (anders de sessie), zodat dubbelklikken,
+   * herladen of terugkeren niet opnieuw telt. Meten mag de aanvraag nooit in de weg zitten.
    */
   Wizard.prototype.track = function (payload) {
     var t = this.cfg && this.cfg.tracking;
     if (!t || t.mode === 'uit' || !payload) { return; }
     try {
-      var data = {};
-      for (var k in payload) { if (Object.prototype.hasOwnProperty.call(payload, k)) { data[k] = payload[k]; } }
-      if (t.mode === 'datalayer') {
-        var layer = window[t.layer] = window[t.layer] || [];
-        var ev = { event: t.event };
-        for (var k2 in data) { if (Object.prototype.hasOwnProperty.call(data, k2)) { ev[k2] = data[k2]; } }
-        layer.push(ev);
-      } else if (t.mode === 'gtag' && typeof window.gtag === 'function') {
-        window.gtag('event', t.event, data);
-      }
-      document.dispatchEvent(new CustomEvent('offerte-wizard:submitted', { detail: { event: t.event, data: data } }));
-    } catch (e) { /* meten mag de aanvraag nooit in de weg zitten */ }
+      var key = 'ow_tracked_' + (payload.customer_id || this.cfg.session);
+      this.trackedKeys = this.trackedKeys || {};
+      if (this.trackedKeys[key]) { return; }
+      this.trackedKeys[key] = true;
+      try {
+        if (sessionStorage.getItem(key)) { return; }
+        sessionStorage.setItem(key, '1');
+      } catch (e) { /* sessionStorage niet beschikbaar: het geheugen-vlag hierboven volstaat */ }
+
+      var layerName = LAYER_OK.test(t.layer || '') ? t.layer : 'dataLayer';
+      var layer = window[layerName] = window[layerName] || [];
+      var names = [t.event];
+      if (t.extra && t.extra !== t.event) { names.push(t.extra); }
+      names.forEach(function (name) {
+        layer.push(copy(payload, { event: name }));
+        if (t.mode === 'gtag') {
+          if (typeof window.gtag === 'function') {
+            window.gtag('event', name, copy(payload, {}));
+          } else if (t.debug && window.console) {
+            window.console.log('[offerte-wizard] gtag niet gevonden: alleen de dataLayer-push voor ' + name);
+          }
+        }
+      });
+      document.dispatchEvent(new CustomEvent('offerte-wizard:submitted', { detail: { event: t.event, data: copy(payload, {}) } }));
+    } catch (e) { /* zie hierboven */ }
+  };
+
+  /*
+   * Optioneel: laad de Tag Manager-container zelf, maar alleen als de pagina hem nog niet bevat
+   * (script-tags, geïnitialiseerde container of de ID in de HTML) en nooit twee keer dezelfde.
+   */
+  Wizard.prototype.loadContainer = function () {
+    var t = this.cfg && this.cfg.tracking;
+    if (!t || t.mode === 'uit' || !t.container || !/^GTM-[A-Z0-9]{4,10}$/.test(t.container)) { return; }
+    var id = t.container;
+    window.__owGtm = window.__owGtm || {};
+    if (window.__owGtm[id]) { return; }
+    window.__owGtm[id] = true;
+    var present = !!(window.google_tag_manager && window.google_tag_manager[id]) ||
+      [].some.call(document.scripts, function (s) { return s.src && s.src.indexOf('googletagmanager.com/gtm.js') > -1 && s.src.indexOf('id=' + id) > -1; }) ||
+      document.documentElement.innerHTML.indexOf(id) > -1;
+    if (present) { return; }
+    var layerName = LAYER_OK.test(t.layer || '') ? t.layer : 'dataLayer';
+    var layer = window[layerName] = window[layerName] || [];
+    layer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(id) + (layerName !== 'dataLayer' ? '&l=' + encodeURIComponent(layerName) : '');
+    document.head.appendChild(s);
   };
 
   Wizard.prototype.r_summary = function (step, main) {

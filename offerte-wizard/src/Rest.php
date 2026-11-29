@@ -29,7 +29,15 @@ final class Rest
             'brand' => ['name' => $s['brand_name'], 'logo' => $logo, 'accent' => $s['color_accent'], 'dark' => $s['color_dark'], 'soft' => $s['color_soft']],
             'today' => wp_date('Y-m-d'),
             'session' => SessionToken::issue(self::secret(), time()),
-            'tracking' => ['mode' => $s['tracking'], 'event' => $s['tracking_event'], 'layer' => $s['tracking_datalayer_name']],
+            // Bij "uit" gaat er niets mee naar de browser: geen namen, geen container, geen debug-vlag.
+            'tracking' => $s['tracking'] === 'uit' ? ['mode' => 'uit'] : [
+                'mode' => $s['tracking'],
+                'event' => $s['tracking_event'],
+                'extra' => $s['tracking_event_extra'],
+                'layer' => $s['tracking_datalayer_name'],
+                'container' => $s['tracking_load_container'] ? $s['tracking_container_id'] : '',
+                'debug' => defined('WP_DEBUG') && WP_DEBUG,
+            ],
             'ai_possible' => $s['ai_key'] !== '',
             'default_mode' => $s['mode'],
             'max_mb' => (int) $s['max_upload_mb'],
@@ -153,7 +161,7 @@ final class Rest
         ];
         $response = ['ok' => true, 'summary' => SubmissionBuilder::summary($data, $showPrice, $notice)];
         if ($s['tracking'] !== 'uit') {
-            $response['track'] = SubmissionBuilder::tracking($data, !empty($s['tracking_value']));
+            $response['track'] = SubmissionBuilder::tracking($data, (int) $id, !empty($s['tracking_pii']), (string) $s['tracking_currency']);
         }
         return new \WP_REST_Response($response);
     }

@@ -130,47 +130,97 @@ final class QuoteTest extends TestCase
         $this->assertSame(1, Settings::sanitize(['show_price' => '1'], $old)['show_price']);
     }
 
-    public function testTrackingPayloadHasNoPersonalData(): void
+    public function testTrackingPayloadMatchesGravityFormsNames(): void
     {
         $d = $this->data();
-        $p = SubmissionBuilder::tracking($d, false);
-        $this->assertSame('offerte-wizard', $p['form_id']);
-        $this->assertSame(400.0, $p['m2_totaal']);
-        $this->assertSame('ja', $p['schilderen']);
-        $this->assertSame('weet', $p['periode']);
-        $this->assertArrayNotHasKey('value', $p);
+        $p = SubmissionBuilder::tracking($d, 42, true, 'EUR');
+        // Zelfde namen en volgorde als de Gravity Forms-feed "Datalayer" van formulier 6.
+        $this->assertSame(
+            ['customer_name', 'customer_mail', 'customer_tel', 'customer_id', 'customer_value', 'customer_valuta'],
+            array_keys($p)
+        );
+        $this->assertSame('Jan Alleman', $p['customer_name']);
+        $this->assertSame('jan@example.nl', $p['customer_mail']);
+        $this->assertSame('0612548798', $p['customer_tel']);
+        $this->assertSame('42', $p['customer_id']);
+        // Waarde = midden van stucwerk (6000-8400) + schilderwerk (7028-8200), als getal.
+        $this->assertSame(7200.0 + 7614.0, $p['customer_value']);
+        $this->assertSame('EUR', $p['customer_valuta']);
+        $this->assertSame('{"customer_name":"Jan Alleman","customer_mail":"jan@example.nl","customer_tel":"0612548798","customer_id":"42","customer_value":14814,"customer_valuta":"EUR"}', json_encode($p));
+    }
+
+    public function testTrackingWithoutPersonalDataOrValue(): void
+    {
+        $d = $this->data();
+        $p = SubmissionBuilder::tracking($d, 7, false, 'EUR');
+        $this->assertSame(['customer_id', 'customer_value', 'customer_valuta'], array_keys($p));
         $json = json_encode($p);
-        foreach (['Jan', 'Alleman', 'jan@example.nl', '0612548798', 'Straat', 'Eindhoven', '5611AB'] as $pii) {
+        foreach (['Jan', 'Alleman', 'jan@example.nl', '0612548798'] as $pii) {
             $this->assertStringNotContainsString($pii, $json);
         }
-        // Leadwaarde = midden van stucwerk (6000-8400) + schilderwerk (7028-8200).
-        $v = SubmissionBuilder::tracking($d, true);
-        $this->assertSame(7200.0 + 7614.0, $v['value']);
-        $this->assertSame('EUR', $v['currency']);
-        // Zonder prijs ook geen waarde.
+        // Zonder berekende prijs vallen waarde en valuta weg; nooit lege strings.
         $a = ['type_woning' => 'nieuwbouw', 'onderdelen' => 'beide', 'm2' => 'nee', 'ondergrond' => ['beton'], 'schilderen' => 'nee',
             'periode_keuze' => 'kort', 'first_name' => 'Jan', 'last_name' => 'X', 'email' => 'jan@example.nl', 'phone_number' => '0612548798',
             'address_line' => 'Straat 1', 'locality' => 'Best', 'post_code' => '5683AB'];
         $nee = SubmissionBuilder::build($a, '2026-11-26', Settings::defaults());
         $this->assertSame([], $nee['errors']);
-        $pn = SubmissionBuilder::tracking($nee['data'], true);
-        $this->assertArrayNotHasKey('value', $pn);
-        $this->assertArrayNotHasKey('m2_totaal', $pn);
-        $this->assertSame('kort', $pn['periode']);
+        $pn = SubmissionBuilder::tracking($nee['data'], 9, true, 'EUR');
+        $this->assertSame(['customer_name', 'customer_mail', 'customer_tel', 'customer_id'], array_keys($pn));
+        // Onbekend aanvraag-id (opslaan mislukt): geen customer_id.
+        $this->assertArrayNotHasKey('customer_id', SubmissionBuilder::tracking($d, 0, true, 'EUR'));
+        foreach (SubmissionBuilder::tracking($d, 0, true, 'EUR') as $v) {
+            $this->assertNotSame('', $v);
+        }
+        // Eigen valuta.
+        $this->assertSame('USD', SubmissionBuilder::tracking($d, 1, false, 'USD')['customer_valuta']);
     }
 
     public function testTrackingSettings(): void
     {
         $old = Settings::defaults();
-        $this->assertSame(['datalayer', 'generate_lead', 'dataLayer', 0], [$old['tracking'], $old['tracking_event'], $old['tracking_datalayer_name'], $old['tracking_value']]);
-        $s = Settings::sanitize(['tracking' => 'gtag', 'tracking_event' => 'offerte_verzonden', 'tracking_datalayer_name' => 'gtmLayer', 'tracking_value' => '1'], $old);
-        $this->assertSame(['gtag', 'offerte_verzonden', 'gtmLayer', 1], [$s['tracking'], $s['tracking_event'], $s['tracking_datalayer_name'], $s['tracking_value']]);
+        // Veilige standaardwaarden: uit, dezelfde naam als Gravity Forms, container niet zelf laden, persoonsgegevens aan.
+        $this->assertSame(
+            ['uit', 'gforms_submission', '', 'dataLayer', 1, 'EUR', '', 0],
+            [$old['tracking'], $old['tracking_event'], $old['tracking_event_extra'], $old['tracking_datalayer_name'], $old['tracking_pii'], $old['tracking_currency'], $old['tracking_container_id'], $old['tracking_load_container']]
+        );
+        $s = Settings::sanitize([
+            'tracking' => 'gtag', 'tracking_event' => 'offerte_verzonden', 'tracking_event_extra' => 'generate_lead',
+            'tracking_datalayer_name' => 'gtmLayer', 'tracking_pii' => '1', 'tracking_currency' => 'usd',
+            'tracking_container_id' => ' gtm-wwqg9ll ', 'tracking_load_container' => '1',
+        ], $old);
+        $this->assertSame(
+            ['gtag', 'offerte_verzonden', 'generate_lead', 'gtmLayer', 1, 'USD', 'GTM-WWQG9LL', 1],
+            [$s['tracking'], $s['tracking_event'], $s['tracking_event_extra'], $s['tracking_datalayer_name'], $s['tracking_pii'], $s['tracking_currency'], $s['tracking_container_id'], $s['tracking_load_container']]
+        );
         $this->assertSame('uit', Settings::sanitize(['tracking' => 'uit'], $old)['tracking']);
-        $this->assertSame('datalayer', Settings::sanitize(['tracking' => 'raar'], $old)['tracking']);
-        // Ongeldige namen (spaties, scripts) vallen terug op de standaard.
-        $bad = Settings::sanitize(['tracking_event' => 'x"); alert(1)', 'tracking_datalayer_name' => 'a b'], $old);
-        $this->assertSame('generate_lead', $bad['tracking_event']);
+        $this->assertSame('datalayer', Settings::sanitize(['tracking' => 'datalayer'], $old)['tracking']);
+        $this->assertSame('uit', Settings::sanitize(['tracking' => 'raar'], $old)['tracking']);
+        // Persoonsgegevens-schakelaar uit = 0.
+        $this->assertSame(0, Settings::sanitize(['tracking' => 'datalayer'], $old)['tracking_pii']);
+        // Ongeldige namen (spaties, scripts) vallen terug op de standaard of leeg.
+        $bad = Settings::sanitize(['tracking_event' => 'x"); alert(1)', 'tracking_event_extra' => 'a b', 'tracking_datalayer_name' => 'a b', 'tracking_currency' => 'EURO'], $old);
+        $this->assertSame('gforms_submission', $bad['tracking_event']);
+        $this->assertSame('', $bad['tracking_event_extra']);
         $this->assertSame('dataLayer', $bad['tracking_datalayer_name']);
+        $this->assertSame('EUR', $bad['tracking_currency']);
+    }
+
+    /** @dataProvider containerIds */
+    public function testContainerIdValidation(string $input, string $expected): void
+    {
+        $s = Settings::sanitize(['tracking_container_id' => $input, 'tracking_load_container' => '1'], Settings::defaults());
+        $this->assertSame($expected, $s['tracking_container_id']);
+        // Zonder geldig ID kan er niets geladen worden.
+        $this->assertSame($expected === '' ? 0 : 1, $s['tracking_load_container']);
+    }
+
+    public static function containerIds(): array
+    {
+        return [
+            ['GTM-WWQG9LL', 'GTM-WWQG9LL'], ['GTM-ABCD', 'GTM-ABCD'], ['gtm-abcd12', 'GTM-ABCD12'],
+            ['', ''], ['GTM-ABC', ''], ['GTM-ABCDEFGHIJK', ''], ['G-15Z1B1HV7S', ''], ['GTM-AB CD', ''],
+            ['GTM-ABCD"><script>', ''], ['https://googletagmanager.com/gtm.js?id=GTM-ABCD', ''],
+        ];
     }
 
     public function testNewSettings(): void

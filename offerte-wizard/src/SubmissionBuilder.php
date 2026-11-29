@@ -72,36 +72,42 @@ final class SubmissionBuilder
     }
 
     /**
-     * Gegevens voor het meet-event bij een gelukte aanvraag. Bewust zonder persoonsgegevens
-     * (geen naam, e-mail, telefoon of adres) en zonder vrije tekst.
+     * Parameters van het meet-event bij een gelukte aanvraag, met dezelfde namen als de Gravity Forms-feed:
+     * customer_name, customer_mail, customer_tel, customer_id, customer_value, customer_valuta.
+     * Een parameter zonder waarde wordt weggelaten (nooit een lege string). Zonder $pii vallen naam,
+     * e-mail en telefoon volledig weg.
+     * @param int $requestId het id van de opgeslagen aanvraag (0 = onbekend: dan geen customer_id)
      * @return array<string,mixed>
      */
-    public static function tracking(array $d, bool $withValue): array
+    public static function tracking(array $d, int $requestId, bool $pii, string $currency): array
     {
-        $p = [
-            'form_id' => 'offerte-wizard',
-            'form_name' => 'Offerte aanvraag',
-            'type_woning' => $d['type_woning'],
-            'onderdelen' => $d['onderdelen'],
-            'm2_keuze' => $d['m2_keuze'],
-            'schilderen' => $d['schilderen'] ? 'ja' : 'nee',
-            'periode' => $d['periode_keuze'],
-        ];
-        $total = (float) ($d['wand'] ?? 0) + (float) ($d['plafond'] ?? 0);
-        if ($total > 0) {
-            $p['m2_totaal'] = round($total, 1);
-        }
-        if ($withValue && $d['pricing'] !== null) {
-            // Leadwaarde = het midden van de berekende prijsrange(s).
-            $value = 0.0;
-            foreach (['stucwerk', 'schilderwerk'] as $k) {
-                if (!empty($d['pricing'][$k])) {
-                    $value += ($d['pricing'][$k]['min'] + $d['pricing'][$k]['max']) / 2;
-                }
+        $p = [];
+        if ($pii) {
+            $name = trim($d['first_name'] . ' ' . $d['last_name']);
+            if ($name !== '') {
+                $p['customer_name'] = $name;
             }
-            if ($value > 0) {
-                $p['value'] = (float) round($value);
-                $p['currency'] = 'EUR';
+            if ($d['email'] !== '') {
+                $p['customer_mail'] = $d['email'];
+            }
+            if ($d['phone_number'] !== '') {
+                $p['customer_tel'] = $d['phone_number'];
+            }
+        }
+        if ($requestId > 0) {
+            $p['customer_id'] = (string) $requestId;
+        }
+        // Waarde = het midden van de berekende prijsrange(s), als getal met punt als decimaalteken.
+        $value = 0.0;
+        foreach (['stucwerk', 'schilderwerk'] as $k) {
+            if (!empty($d['pricing'][$k])) {
+                $value += ($d['pricing'][$k]['min'] + $d['pricing'][$k]['max']) / 2;
+            }
+        }
+        if ($value > 0) {
+            $p['customer_value'] = round($value, 2);
+            if ($currency !== '') {
+                $p['customer_valuta'] = $currency;
             }
         }
         return $p;

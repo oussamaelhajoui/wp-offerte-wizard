@@ -56,11 +56,16 @@ final class Settings
             'color_soft' => '#eef5fb',
             'load_everywhere' => 0,
             'update_url' => self::DEFAULT_UPDATE_URL,
-            // Meten: een event bij een gelukte aanvraag (zonder persoonsgegevens).
-            'tracking' => 'datalayer',
-            'tracking_event' => 'generate_lead',
+            // Meten: een event bij een gelukte aanvraag, met dezelfde namen als de Gravity Forms-feed (customer_*).
+            // Standaard uit, zodat een update op bestaande sites niets verandert.
+            'tracking' => 'uit',
+            'tracking_event' => 'gforms_submission',
+            'tracking_event_extra' => '',
             'tracking_datalayer_name' => 'dataLayer',
-            'tracking_value' => 0,
+            'tracking_pii' => 1,
+            'tracking_currency' => 'EUR',
+            'tracking_container_id' => '',
+            'tracking_load_container' => 0,
         ];
     }
 
@@ -68,7 +73,12 @@ final class Settings
     public static function get(): array
     {
         $saved = function_exists('get_option') ? get_option(self::OPTION, []) : [];
-        return self::migrate(array_merge(self::defaults(), is_array($saved) ? $saved : []));
+        $saved = is_array($saved) ? $saved : [];
+        // Instellingen uit 1.8.0 (meten zonder persoonsgegevens, geen schakelaar): blijven zonder persoonsgegevens.
+        if (isset($saved['tracking']) && !array_key_exists('tracking_pii', $saved)) {
+            $saved['tracking_pii'] = 0;
+        }
+        return self::migrate(array_merge(self::defaults(), $saved));
     }
 
     /** Eerdere standaardteksten (1.6.0, 1.6.1): wie ze nooit aanpaste krijgt de nieuwe standaard. */
@@ -165,9 +175,19 @@ final class Settings
         $out['tracking'] = in_array($tr, self::TRACKING, true) ? $tr : $d['tracking'];
         $ev = trim((string) ($in['tracking_event'] ?? ''));
         $out['tracking_event'] = preg_match('/^[A-Za-z0-9_\-]{1,40}$/', $ev) ? $ev : $d['tracking_event'];
+        // Extra GA4-gebeurtenis is optioneel: leeg = uit; een ongeldige naam wordt ook uit.
+        $ev2 = trim((string) ($in['tracking_event_extra'] ?? ''));
+        $out['tracking_event_extra'] = preg_match('/^[A-Za-z0-9_\-]{1,40}$/', $ev2) ? $ev2 : '';
         $ln = trim((string) ($in['tracking_datalayer_name'] ?? ''));
         $out['tracking_datalayer_name'] = preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,40}$/', $ln) ? $ln : $d['tracking_datalayer_name'];
-        $out['tracking_value'] = empty($in['tracking_value']) ? 0 : 1;
+        $out['tracking_pii'] = empty($in['tracking_pii']) ? 0 : 1;
+        $cur = strtoupper(trim((string) ($in['tracking_currency'] ?? '')));
+        $out['tracking_currency'] = preg_match('/^[A-Z]{3}$/', $cur) ? $cur : $d['tracking_currency'];
+        // Container-ID: alleen een geldig GTM-ID wordt bewaard; leeg of ongeldig = leeg.
+        $cid = strtoupper(trim((string) ($in['tracking_container_id'] ?? '')));
+        $out['tracking_container_id'] = preg_match('/^GTM-[A-Z0-9]{4,10}$/', $cid) ? $cid : '';
+        // Zonder (geldig) container-ID valt er niets te laden.
+        $out['tracking_load_container'] = (!empty($in['tracking_load_container']) && $out['tracking_container_id'] !== '') ? 1 : 0;
 
         $upd = trim((string) ($in['update_url'] ?? ''));
         $out['update_url'] = ($upd === '' || UpdateInfo::urlAllowed($upd)) ? $upd : $d['update_url'];
