@@ -22,7 +22,7 @@ final class Settings
     {
         return [
             'recipient' => '',
-            'brand_name' => 'Afbouw Megens',
+            'brand_name' => 'Jouw bedrijf',
             // 1. Eindscherm: de prijsrange tonen (met toelichting en eigen extra tekst) of alleen een contact-bericht.
             //    Standaard geen prijs: jij beslist per aanvraag of en wat de klant krijgt.
             'show_price' => 0,
@@ -50,7 +50,7 @@ final class Settings
             'ai_key' => '',
             'max_upload_mb' => 15,
             'retention_days' => 90,
-            'logo_url' => '/wp-content/uploads/2026/08/LOGO-AFBOUW-MEGENS@0.5x.webp',
+            'logo_url' => '',
             'color_accent' => '#c39455',
             'color_dark' => '#07172f',
             'color_soft' => '#eef5fb',

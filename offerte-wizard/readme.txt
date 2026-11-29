@@ -4,7 +4,7 @@ Tags: quote, estimate, wizard, divi, tag manager
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.10.0
+Stable tag: 1.10.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -108,6 +108,9 @@ On the [GitHub issue tracker](https://github.com/oussamaelhajoui/wp-offerte-wiza
 
 == Changelog ==
 
+= 1.10.1 =
+* Neutral defaults: business name "Jouw bedrijf" and no logo. Existing installs keep their saved values.
+
 = 1.10.0 =
 * New settings page: tabs, cards, switches, and fields that only appear when relevant.
 * Tracking: choose what to send (Gravity Forms compatible, GA4 lead, or your own parameters).
@@ -152,6 +155,9 @@ On the [GitHub issue tracker](https://github.com/oussamaelhajoui/wp-offerte-wiza
 * First public release.
 
 == Upgrade Notice ==
+
+= 1.10.1 =
+Neutral default name and logo. Nothing changes for existing installs.
 
 = 1.10.0 =
 New settings page and more control over what the tracking event contains. No settings are lost.

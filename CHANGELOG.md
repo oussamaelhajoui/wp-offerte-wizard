@@ -3,6 +3,12 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.10.1] - 2026-11-29
+
+### Changed
+- The defaults are neutral: business name "Jouw bedrijf" and no logo. Existing installs keep the values they saved.
+- The README shows one animated tour instead of screenshots.
+
 ## [1.10.0] - 2026-11-29
 
 ### Added
@@ -84,6 +90,7 @@ First public release.
 - Shortcode and full-page placement, isolated Shadow DOM styling, mobile first.
 - Automatic updates from GitHub releases with SHA-256 verification.
 
+[1.10.1]: https://github.com/oussamaelhajoui/wp-offerte-wizard/releases/tag/v1.10.1
 [1.10.0]: https://github.com/oussamaelhajoui/wp-offerte-wizard/releases/tag/v1.10.0
 [1.9.0]: https://github.com/oussamaelhajoui/wp-offerte-wizard/releases/tag/v1.9.0
 [1.8.0]: https://github.com/oussamaelhajoui/wp-offerte-wizard/releases/tag/v1.8.0

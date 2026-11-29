@@ -17,6 +17,19 @@ final class MigrationTest extends TestCase
         unset($GLOBALS['__test_options']);
     }
 
+    public function testDefaultsAreNeutral(): void
+    {
+        $d = Settings::defaults();
+        $this->assertSame('Jouw bedrijf', $d['brand_name']);
+        $this->assertSame('', $d['logo_url']);
+        // Een bestaande installatie heeft haar eigen naam en logo al opgeslagen en houdt die.
+        $GLOBALS['__test_options']['ow_settings'] = ['brand_name' => 'Mijn Bedrijf', 'logo_url' => '/wp-content/uploads/logo.png'];
+        $s = Settings::get();
+        $this->assertSame('Mijn Bedrijf', $s['brand_name']);
+        $this->assertSame('/wp-content/uploads/logo.png', $s['logo_url']);
+        $this->assertDoesNotMatchRegularExpression('/afbouw|megens/i', json_encode(Settings::defaults()));
+    }
+
     public function testFreshInstallDefaultsToTrackingOff(): void
     {
         $s = Settings::get();

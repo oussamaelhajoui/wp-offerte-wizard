@@ -207,7 +207,7 @@ final class SubmissionTest extends TestCase
         $d = $r['data'];
         $d['first_name'] = "Jan\r\nBcc: x@y.nl";
         $this->assertStringNotContainsString("\n", Mailer::compose($d)['subject']);
-        $conf = Mailer::composeConfirmation($r['data'], 'Afbouw Megens');
+        $conf = Mailer::composeConfirmation($r['data'], 'Example Co');
         $this->assertStringContainsString('Hallo Jan', $conf['body']);
     }
 }

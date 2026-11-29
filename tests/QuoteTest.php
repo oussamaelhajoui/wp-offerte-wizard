@@ -68,7 +68,7 @@ final class QuoteTest extends TestCase
 
     public function testConfirmationHasNoPrice(): void
     {
-        $c = Mailer::composeConfirmation($this->data(), 'Afbouw Megens');
+        $c = Mailer::composeConfirmation($this->data(), 'Example Co');
         $this->assertStringNotContainsString('€', $c['body']);
         $this->assertStringContainsString('Hallo Jan', $c['body']);
     }
@@ -77,8 +77,8 @@ final class QuoteTest extends TestCase
     {
         $d = $this->data();
         $prices = QuotePrices::resolve($d['pricing'], ['st_min' => '5500', 'note' => 'Incl. steiger.']);
-        $m = Mailer::composeQuote($d, $prices, 'Afbouw Megens', "Bedankt!\nHierbij de offerte.");
-        $this->assertSame('Je offerte van Afbouw Megens', $m['subject']);
+        $m = Mailer::composeQuote($d, $prices, 'Example Co', "Bedankt!\nHierbij de offerte.");
+        $this->assertSame('Je offerte van Example Co', $m['subject']);
         $this->assertStringContainsString('Stucwerk: €5.500', $m['body']);
         $this->assertStringNotContainsString('€5.500 -', $m['body']);
         $this->assertStringContainsString('Schilderwerk: €7.028 - €8.200', $m['body']);
@@ -109,11 +109,11 @@ final class QuoteTest extends TestCase
         $this->assertTrue($hidden['price_hidden']);
         $this->assertSame($notice, $hidden['price_notice']);
         $this->assertNull(SubmissionBuilder::summary($d, true, $notice)['price_notice']);
-        $c = Mailer::composeConfirmation($d, 'Afbouw Megens', $msg);
+        $c = Mailer::composeConfirmation($d, 'Example Co', $msg);
         $this->assertStringContainsString('binnen 24 uur', $c['body']);
         $this->assertStringContainsString('Met vriendelijke groet,', $c['body']);
         $this->assertStringNotContainsString('€', $c['body']);
-        $this->assertStringNotContainsString('binnen 24 uur', Mailer::composeConfirmation($d, 'Afbouw Megens')['body']);
+        $this->assertStringNotContainsString('binnen 24 uur', Mailer::composeConfirmation($d, 'Example Co')['body']);
         $old = Settings::defaults();
         $this->assertNotSame('', $old['hidden_price_message']);
         $this->assertSame('Binnen 24 uur.', Settings::sanitize(['hidden_price_message' => '<b>Binnen 24 uur.</b>'], $old)['hidden_price_message']);
@@ -273,9 +273,9 @@ final class QuoteTest extends TestCase
         $this->assertSame('', $hidden['price_extra']);
         $this->assertNotNull($hidden['price_notice']);
         $prices = QuotePrices::resolve($d['pricing'], []);
-        $with = Mailer::composeQuote($d, $prices, 'Afbouw Megens', 'Hallo!', 'Richtprijs, inclusief materiaal.');
+        $with = Mailer::composeQuote($d, $prices, 'Example Co', 'Hallo!', 'Richtprijs, inclusief materiaal.');
         $this->assertStringContainsString('Richtprijs, inclusief materiaal.', $with['body']);
-        $this->assertStringNotContainsString('Richtprijs', Mailer::composeQuote($d, $prices, 'Afbouw Megens', 'Hallo!')['body']);
+        $this->assertStringNotContainsString('Richtprijs', Mailer::composeQuote($d, $prices, 'Example Co', 'Hallo!')['body']);
         $old = Settings::defaults();
         $s = Settings::sanitize(['price_disclaimer' => '<b>Eigen toelichting</b>', 'shown_price_extra' => '<i>Extra</i> tekst'], $old);
         $this->assertSame('Eigen toelichting', $s['price_disclaimer']);

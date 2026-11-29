@@ -35,19 +35,10 @@ It was built for plastering and finishing companies, but the flow, prices and te
 
 > The plugin interface and the wizard texts are in Dutch.
 
-## Screenshots
+## Tour
 
-| Welcome | What to plaster | Period | Contact details |
-|---|---|---|---|
-| <img src="assets/screenshots/screenshot-1.jpg" width="170"> | <img src="assets/screenshots/screenshot-2.jpg" width="170"> | <img src="assets/screenshots/screenshot-3.jpg" width="170"> | <img src="assets/screenshots/screenshot-4.jpg" width="170"> |
+![Offerte Wizard tour: the wizard on a phone, the summary with price, and the settings](assets/offerte-wizard-tour.gif)
 
-| Summary with price | Summary without price |
-|---|---|
-| <img src="assets/screenshots/screenshot-5.jpg" width="220"> | <img src="assets/screenshots/screenshot-6.jpg" width="220"> |
-
-| Settings: requests and mails | Settings: tracking |
-|---|---|
-| <img src="assets/screenshots/screenshot-7.jpg" width="380"> | <img src="assets/screenshots/screenshot-8.jpg" width="380"> |
 
 ## Installation
 
